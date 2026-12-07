@@ -15,14 +15,14 @@ The system utilizes two distinct AI brains running on NVIDIA GPU acceleration:
 * **Static Mode:** Uses Slicing Aided Hyper Inference (**SAHI**) to chop massive, ultra-high-resolution stadium images into smaller grids, finding micro-targets (distant faces) that standard convolutional networks miss.
 
 ### 2. SVD Rank-1 Topography (The Macro-Structure)
-To understand the crowd's shape, the system maps live camera coordinates into a topological density matrix, $M$. 
+To understand the crowd's shape, the system counts each tracked person's box centre into a coarse 32 x 18 grid over the frame: the density matrix $M$ (`topography.density_grid`).
 * The system performs real-time **Singular Value Decomposition** ($M = U \Sigma V^T$).
 * By extracting only the primary singular value ($\sigma_1$), the system computes a **Rank-1 Approximation**. This mathematically acts as a noise filter, isolating the "Core Structural Mass" of the crowd and mapping it dynamically with a **Blue Grid**.
-* **Anomaly Detection:** Any individual who mathematically falls outside of this primary singular component (a residual data point) is logically isolated as a structural anomaly. The system flags them instantly with a **Red Grid**.
+* **Anomaly Detection:** An occupied cell that the rank-1 pattern barely explains, where $|\sigma_1 u_1 v_1^T|$ is under 20 % of its peak (`CORE_FRACTION`), is flagged as an anomaly with a **Red Grid**, e.g. a small group standing apart from the main crowd. If two groups tie for the largest singular value, both count as core. With fewer than two people there is no topography.
 
 ### 3. Fully Connected $K_n$ Network Graph (The Micro-Structure)
 To calculate physical proximity and crush-risk tension, the system treats every detected person as a node in a fully connected graph.
-* It computes the Euclidean hypotenuse between *every single active target* simultaneously.
+* It links *every single active target* to every other one (`topography.mesh_edges`); the lines are drawn, no distances are computed.
 * Using combinatorics, it visualizes the exact $O(N^2)$ computational complexity, calculating and drawing $\frac{N(N-1)}{2}$ connection vectors per frame (the **Yellow Web**).
 
 ---
