@@ -96,4 +96,4 @@ python test_cam.py --camera 0
 ```
 
 `--width` and `--height` (default 1920 x 1080) set the resolution to ask the camera for.
-Without `--camera` it tries indices 0 to 3 and uses the first that streams. Stop the feed with `q`, Esc or the window's close button. The exit code is 1 when no camera works, so scripts can check it.
+Without `--camera` it tries indices 0 to 3 and uses the first that streams. Stop the feed with `q`, Esc or the window's close button. The exit code is 1 when no camera works or the feed stops sending frames, so scripts can check it.

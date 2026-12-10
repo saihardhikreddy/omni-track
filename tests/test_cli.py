@@ -130,6 +130,27 @@ def test_feed_stops_on_escape():
     assert cam.frames == 2
 
 
+class _DroppingCamera(_LiveCamera):
+    """Streams the probe frame and one more, then stops (unplugged)."""
+
+    def read(self):
+        ok, frame = super().read()
+        return (self.frames <= 2), frame
+
+
+def test_feed_dropping_out_is_a_failure(capsys):
+    cam = _DroppingCamera()
+    with patch.object(sys, "argv", ["test_cam.py", "--camera", "0"]), \
+            patch.object(test_cam.cv2, "VideoCapture", return_value=cam), \
+            patch.object(test_cam.cv2, "imshow"), \
+            patch.object(test_cam.cv2, "waitKey", return_value=-1), \
+            patch.object(test_cam.cv2, "destroyAllWindows"), \
+            patch.object(test_cam.cv2, "getWindowProperty", return_value=1.0):
+        assert test_cam.main() == 1
+    assert "stopped sending frames" in capsys.readouterr().out
+    assert cam.released
+
+
 def _live_functions():
     """fast_ai_thread from app.py, run against a fake model (app.py loads YOLO on import)."""
     import ast

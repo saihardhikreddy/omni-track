@@ -47,7 +47,8 @@ def parse_args():
     return parser.parse_args()
 
 def main():
-    """Probe the cameras and show a live feed. Returns 0 on success, 1 if no camera works."""
+    """Probe the cameras and show a live feed. Returns 0 when the user stops the feed, 1 if no
+    camera works or the camera stops sending frames."""
     args = parse_args()
     print("""
 =========================================================
@@ -77,11 +78,16 @@ def main():
     print(f"[SYSTEM] Stream initialized at: {int(actual_w)}x{int(actual_h)}")
     print("[SYSTEM] 🟢 FEED ACTIVE. Press 'q' or Esc, or close the video window, to stop.")
 
+    status = 0
     while True:
         ret, frame = cap.read()
         if not ret:
+            # The feed dropping out (camera unplugged, taken by another app) is a failure,
+            # not a normal stop: it used to end quietly with exit code 0.
+            print("[ERROR] Camera stopped sending frames.")
+            status = 1
             break
-            
+
         frame = cv2.flip(frame, 1)
         cv2.putText(frame, f"CAMERA ACTIVE | INDEX: {working_index}", (10, 30), 
                     cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 0), 2)
@@ -94,7 +100,7 @@ def main():
 
     cap.release()
     cv2.destroyAllWindows()
-    return 0
+    return status
 
 if __name__ == "__main__":
     sys.exit(main())
