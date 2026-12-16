@@ -70,3 +70,11 @@ def test_images_go_to_sahi_in_rgb_order(tmp_path):
     assert write_image(path, bgr)
     rgb = to_rgb(read_image(str(path)))
     assert rgb[0, 0].tolist() == [0, 0, 255]   # blue is the last channel in RGB
+
+
+def test_typed_home_folder_is_expanded(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    assert clean_dropped_path("~/Pictures/crowd.jpg", windows=False) == f"{tmp_path}/Pictures/crowd.jpg"
+    assert clean_dropped_path('"~/My Photos/a.jpg"', windows=False) == f"{tmp_path}/My Photos/a.jpg"
+    assert clean_dropped_path("/data/~backup/a.jpg", windows=False) == "/data/~backup/a.jpg"

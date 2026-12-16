@@ -20,7 +20,10 @@ def clean_dropped_path(text, windows=None):
 
     On macOS and Linux a dragged-in path comes unquoted with its spaces and brackets escaped
     ("/Users/me/My\\ Photos/crowd\\ (1).jpg"); those backslashes are removed too, or the file
-    was "not found". Windows paths keep their backslashes: there they separate folders."""
+    was "not found". Windows paths keep their backslashes: there they separate folders.
+
+    A typed "~/Pictures/crowd.jpg" has its "~" expanded to the home folder, as a shell would;
+    numpy reads paths literally, so it used to look for a folder named "~"."""
     windows = os.name == "nt" if windows is None else windows
     text = text.strip()
     if text.startswith("& "):
@@ -29,6 +32,8 @@ def clean_dropped_path(text, windows=None):
     text = text.strip(" \"'")
     if not windows and not quoted:
         text = re.sub(r"\\(.)", r"\1", text)
+    if text.startswith("~"):
+        text = os.path.expanduser(text)
     return text
 
 
