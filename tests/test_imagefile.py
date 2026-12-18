@@ -78,3 +78,12 @@ def test_typed_home_folder_is_expanded(monkeypatch, tmp_path):
     assert clean_dropped_path("~/Pictures/crowd.jpg", windows=False) == f"{tmp_path}/Pictures/crowd.jpg"
     assert clean_dropped_path('"~/My Photos/a.jpg"', windows=False) == f"{tmp_path}/My Photos/a.jpg"
     assert clean_dropped_path("/data/~backup/a.jpg", windows=False) == "/data/~backup/a.jpg"
+
+
+def test_file_urls_become_plain_paths():
+    url = "file:///home/me/My%20Photos/crowd%20(1).jpg"
+    assert clean_dropped_path(url, windows=False) == "/home/me/My Photos/crowd (1).jpg"
+    assert clean_dropped_path("'file://localhost/tmp/a.jpg'", windows=False) == "/tmp/a.jpg"
+    assert clean_dropped_path("file:///C:/My%20Photos/crowd.jpg", windows=True) == "C:\\My Photos\\crowd.jpg"
+    assert clean_dropped_path("FILE://nas/share/a.jpg", windows=True) == "\\\\nas\\share\\a.jpg"
+    assert clean_dropped_path("file:///data/%C3%A7.jpg", windows=False) == "/data/\u00e7.jpg"

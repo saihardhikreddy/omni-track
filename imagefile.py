@@ -9,6 +9,7 @@ memory works for any path.
 
 import os
 import re
+from urllib.parse import unquote, urlsplit
 
 import cv2
 import numpy as np
@@ -23,18 +24,37 @@ def clean_dropped_path(text, windows=None):
     was "not found". Windows paths keep their backslashes: there they separate folders.
 
     A typed "~/Pictures/crowd.jpg" has its "~" expanded to the home folder, as a shell would;
-    numpy reads paths literally, so it used to look for a folder named "~"."""
+    numpy reads paths literally, so it used to look for a folder named "~".
+
+    A file:// URL (what a path copied from a file manager or a browser's address bar looks
+    like: "file:///home/me/My%20Photos/crowd.jpg") is turned back into a plain path."""
     windows = os.name == "nt" if windows is None else windows
     text = text.strip()
     if text.startswith("& "):
         text = text[2:].lstrip()
     quoted = text[:1] in ("'", '"')
     text = text.strip(" \"'")
+    if text[:7].lower() == "file://":
+        return _path_from_file_url(text, windows)
     if not windows and not quoted:
         text = re.sub(r"\\(.)", r"\1", text)
     if text.startswith("~"):
         text = os.path.expanduser(text)
     return text
+
+
+def _path_from_file_url(url, windows):
+    parts = urlsplit(url)
+    path = unquote(parts.path)
+    if windows:
+        if re.match(r"/[A-Za-z]:", path):      # file:///C:/Photos/a.jpg
+            path = path[1:]
+        path = path.replace("/", "\\")
+        if parts.netloc and parts.netloc.lower() != "localhost":
+            path = "\\\\" + parts.netloc + path  # file://server/share/a.jpg
+    elif parts.netloc and parts.netloc.lower() != "localhost":
+        path = "//" + parts.netloc + path
+    return path
 
 
 def read_image(path):
