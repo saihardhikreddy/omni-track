@@ -29,6 +29,15 @@ def test_parse_args_custom_camera():
         assert args.height == 720
 
 
+def test_parse_args_refuses_negative_camera_and_empty_sizes(capsys):
+    import pytest
+
+    for argv in (["--camera", "-1"], ["--width", "0"], ["--height", "-720"], ["--camera", "one"]):
+        with patch.object(sys, "argv", ["test_cam.py", *argv]), pytest.raises(SystemExit):
+            test_cam.parse_args()
+    assert "must be at least" in capsys.readouterr().err
+
+
 class _DeadCamera:
     released = False
 

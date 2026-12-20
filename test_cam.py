@@ -39,11 +39,26 @@ def open_first_working(indices, backend=None, log=print):
     return None, -1
 
 
+def whole_number(low):
+    """An argparse type for an integer of at least low. A negative camera index or a 0 / negative
+    width used to be accepted and passed to OpenCV, which silently ignored it (or opened the
+    default camera for -1), so the diagnostic tested something other than what was asked."""
+    def parse(text):
+        try:
+            value = int(text)
+        except ValueError:
+            raise argparse.ArgumentTypeError(f"{text!r} is not a whole number") from None
+        if value < low:
+            raise argparse.ArgumentTypeError(f"must be at least {low}, got {value}")
+        return value
+    return parse
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description="Omni-Track Camera Probe Diagnostic Utility")
-    parser.add_argument("--camera", "-c", type=int, default=None, help="Explicit camera index to test (e.g. 0, 1, 2)")
-    parser.add_argument("--width", type=int, default=1920, help="Target frame width (default: 1920)")
-    parser.add_argument("--height", type=int, default=1080, help="Target frame height (default: 1080)")
+    parser.add_argument("--camera", "-c", type=whole_number(0), default=None, help="Explicit camera index to test (e.g. 0, 1, 2)")
+    parser.add_argument("--width", type=whole_number(1), default=1920, help="Target frame width (default: 1920)")
+    parser.add_argument("--height", type=whole_number(1), default=1080, help="Target frame height (default: 1080)")
     return parser.parse_args()
 
 def main():
