@@ -21,7 +21,15 @@ def centroids(boxes):
 
 
 def density_grid(points, frame_w, frame_h, cols=GRID_COLS, rows=GRID_ROWS):
-    """Count points into a rows x cols grid over the frame. Points on or past the edge go in the last cell."""
+    """Count points into a rows x cols grid over the frame. Points on or past the edge go in the last cell.
+
+    A zero-sized frame (a camera that hands back an empty image) used to die with a bare
+    ZeroDivisionError, and a zero-sized grid with an IndexError on the first point; both now
+    say which size was wrong."""
+    if frame_w <= 0 or frame_h <= 0:
+        raise ValueError(f"frame size must be positive, got {frame_w} x {frame_h}")
+    if cols < 1 or rows < 1:
+        raise ValueError(f"grid needs at least one cell each way, got {cols} x {rows}")
     M = np.zeros((rows, cols), dtype=np.float64)
     for cx, cy in points:
         gx = min(max(int((cx / frame_w) * cols), 0), cols - 1)

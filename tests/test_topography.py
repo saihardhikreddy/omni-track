@@ -18,6 +18,17 @@ def test_density_grid_counts_and_clamps():
     assert M[0, 3] == 0
 
 
+def test_density_grid_refuses_empty_frame_or_grid():
+    import pytest
+
+    with pytest.raises(ValueError, match="frame size"):
+        tp.density_grid([(1, 1)], 0, 360)
+    with pytest.raises(ValueError, match="frame size"):
+        tp.density_grid([], 640, -1)
+    with pytest.raises(ValueError, match="grid"):
+        tp.density_grid([(1, 1)], 640, 360, cols=0)
+
+
 def test_centroids():
     assert tp.centroids([(0, 0, 10, 20), (5, 5, 6, 6)]) == [(5, 10), (5, 5)]
 
